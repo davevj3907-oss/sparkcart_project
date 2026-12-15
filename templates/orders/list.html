@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}My Orders - SparkCart{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h1 class="fw-bold mb-5 text-center">Your Past Orders</h1>
+        
+        <div class="row g-4">
+            {% if orders %}
+                <div class="col-lg-10 mx-auto">
+                    <div class="card border-0 shadow-sm p-4 rounded-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="text-muted small text-uppercase">
+                                    <tr>
+                                        <th class="py-3">Order ID</th>
+                                        <th class="py-3">Date</th>
+                                        <th class="py-3">Status</th>
+                                        <th class="py-3 text-end">Grand Total</th>
+                                        <th class="py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                        <tr>
+                                            <td class="fw-bold text-primary">#{{ order.id }}</td>
+                                            <td class="text-muted">{{ order.created|date:"d M Y, h:i A" }}</td>
+                                            <td>
+                                                <span class="badge rounded-pill 
+                                                    {% if order.status == 'Pending' %}bg-warning text-dark
+                                                    {% elif order.status == 'Confirmed' %}bg-info text-white
+                                                    {% elif order.status == 'Shipped' %}bg-primary
+                                                    {% elif order.status == 'Delivered' %}bg-success
+                                                    {% elif order.status == 'Cancelled' %}bg-danger
+                                                    {% endif %} px-3 py-2">
+                                                    {{ order.status }}
+                                                </span>
+                                            </td>
+                                            <td class="text-end fw-bold">₹{{ order.get_total_cost|intcomma }}</td>
+                                            <td class="text-center">
+                                                {% if order.status == 'Pending' %}
+                                                    <form action="{% url 'orders:order_cancel' order.id %}" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger px-3 rounded-pill">Cancel</button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-muted small">Finalized</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-lg-8 mx-auto text-center py-5">
+                    <i class="bi bi-box-seam display-1 text-muted"></i>
+                    <h3 class="mt-4 fw-bold">No orders yet</h3>
+                    <p class="text-muted mb-4">You haven't placed any orders yet. Start shopping to fill this space!</p>
+                    <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-sm">Explore Collection</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

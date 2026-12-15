@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Your Wishlist - SparkCart{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container text-center mb-5">
+        <h1 class="fw-bold">My Wishlist</h1>
+        <p class="text-muted">A collection of items you've saved for later.</p>
+    </div>
+
+    <div class="container">
+        {% if wishlist_items %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                {% for item in wishlist_items %}
+                    {% with product=item.product %}
+                        <div class="col">
+                            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card position-relative">
+                                <!-- Wishlist Removal -->
+                                <a href="{% url 'shop:wishlist_toggle' product.id %}" class="btn btn-light position-absolute top-0 end-0 m-3 rounded-circle shadow-sm text-danger border-0 z-3" title="Remove from Wishlist">
+                                    <i class="bi bi-heart-fill"></i>
+                                </a>
+
+                                <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">
+                                    <div class="p-3 bg-light d-flex align-items-center justify-content-center overflow-hidden" style="height: 250px;">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" class="img-fluid rounded-3" style="max-height: 100%; object-fit: contain;" alt="{{ product.name }}">
+                                        {% else %}
+                                            <i class="bi bi-image display-4 text-muted opacity-25"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-body p-4 text-center">
+                                        <h6 class="card-title fw-bold mb-2">{{ product.name }}</h6>
+                                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                                            <span class="fs-5 fw-bold text-primary">₹{{ product.price|intcomma }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <div class="card-footer bg-white border-0 p-4 pt-0">
+                                    <div class="d-grid">
+                                        <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary rounded-pill py-2">View Product</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-heart display-1 text-muted opacity-25"></i>
+                <h3 class="mt-4 fw-bold">Your wishlist is empty</h3>
+                <p class="text-muted mb-4">You haven't saved any items yet. Explore our collection and save what you love!</p>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm">Explore Collection</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

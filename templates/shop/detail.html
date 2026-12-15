@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} - SparkCart{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'shop:product_list' %}" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}" class="text-decoration-none">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Product Image Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-4 text-center bg-white rounded-4 overflow-hidden mb-3">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded-3" style="max-height: 550px; width: 100%; object-fit: contain;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center rounded-3" style="height: 500px;">
+                            <i class="bi bi-image text-muted display-1"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-6">
+                <div class="ps-lg-4">
+                    <p class="text-primary fw-bold mb-1 small text-uppercase tracking-wider">{{ product.category.name }}</p>
+                    <h1 class="fw-bold mb-3 display-5">{{ product.name }}</h1>
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="text-warning me-2">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                        </div>
+                        <span class="text-muted small">({{ product.reviews.count }} Reviews)</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="display-5 fw-bold text-primary">₹{{ product.price|intcomma }}</span>
+                        <span class="text-muted text-decoration-line-through ms-2 small">₹{{ product.price|add:"500"|intcomma }}</span>
+                        <span class="badge bg-success-subtle text-success ms-2">SAVE ₹500</span>
+                    </div>
+
+                    <p class="text-muted mb-4 lead" style="font-size: 1rem;">
+                        {{ product.description|linebreaks }}
+                    </p>
+
+                    <form action="{% url 'shop:cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <!-- Size Selection (MOVED BACK) -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Select Size:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for size_name, size_val in cart_product_form.fields.size.choices %}
+                                    <input type="radio" class="btn-check" name="size" id="size_{{ size_name }}" value="{{ size_name }}" {% if forloop.first %}checked{% endif %} required>
+                                    <label class="btn btn-outline-primary rounded-3 px-3 py-2 fw-semibold" for="size_{{ size_name }}">{{ size_name }}</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Quantity:</h6>
+                            <div style="width: 120px;">
+                                {{ cart_product_form.quantity }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 pt-3">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 px-5 py-3 shadow-sm rounded-pill">
+                                <i class="bi bi-cart-plus me-2 text-white"></i> Buy Now
+                            </button>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'shop:wishlist_toggle' product.id %}" class="btn {% if is_in_wishlist %}btn-danger{% else %}btn-outline-danger{% endif %} btn-lg px-4 py-3 shadow-sm rounded-pill">
+                                    <i class="bi bi-heart{% if is_in_wishlist %}-fill{% endif %}"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <div class="row g-3 mt-5">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 border rounded-4 bg-white shadow-sm">
+                                <i class="bi bi-truck text-primary fs-3 me-3"></i>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">Free Delivery</h6>
+                                    <p class="text-muted small mb-0">On orders above ₹499</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 border rounded-4 bg-white shadow-sm">
+                                <i class="bi bi-arrow-left-right text-primary fs-3 me-3"></i>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">7-Day Return</h6>
+                                    <p class="text-muted small mb-0">Easy replacement policy</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ratings & Reviews Section -->
+        <div class="mt-5 border-top pt-5">
+            <h3 class="fw-bold mb-4">Reviews & Ratings</h3>
+            <div class="row">
+                <!-- Write Review -->
+                <div class="col-lg-4 mb-5">
+                    <div class="card border-0 shadow-sm p-4 rounded-4">
+                        <h5 class="fw-bold mb-3">Write a Review</h5>
+                        {% if user.is_authenticated %}
+                            <form action="{% url 'shop:add_review' product.id %}" method="post">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Select Rating</label>
+                                    {{ review_form.rating }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Your Experience</label>
+                                    {{ review_form.comment }}
+                                </div>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Review</button>
+                            </form>
+                        {% else %}
+                            <div class="text-center py-3 bg-light rounded-3">
+                                <p class="small text-muted mb-0">Please <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none">Login</a> to write a review.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Existing Reviews -->
+                <div class="col-lg-8">
+                    <div class="ps-lg-4">
+                        {% if product.reviews.all %}
+                            {% for review in product.reviews.all %}
+                                <div class="card border-0 border-bottom rounded-0 mb-4 pb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                            <span class="fw-bold small">{{ review.user.username }}</span>
+                                        </div>
+                                        <span class="text-muted x-small" style="font-size: 0.7rem;">{{ review.created|date:"M d, Y" }}</span>
+                                    </div>
+                                    <div class="text-warning mb-2 small">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <p class="text-muted small mb-0">{{ review.comment }}</p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                                <i class="bi bi-chat-left-dots display-1 text-muted opacity-25"></i>
+                                <p class="mt-3 text-muted">No reviews yet. Be the first to share your experience!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .btn-check:checked + .btn-outline-primary { box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25); }
+</style>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}My Profile - SparkCart{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light min-vh-100">
+    <div class="container py-4">
+        <div class="row g-4 justify-content-center">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center sticky-top" style="top: 100px;">
+                    <div class="mb-4">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center border-0 shadow-sm" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                            {{ user.username|first|upper }}
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted small mb-4">Member since {{ user.date_joined|date:"M Y" }}</p>
+                    
+                    <div class="list-group list-group-flush text-start border-0 rounded-3 overflow-hidden">
+                        <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action py-3 border-0 active shadow-sm rounded-3 mb-2">
+                            <i class="bi bi-person me-2"></i> Personal Settings
+                        </a>
+                        <a href="{% url 'orders:order_list' %}" class="list-group-item list-group-item-action py-3 border-0 rounded-3 mb-2">
+                            <i class="bi bi-bag me-2"></i> My Orders
+                        </a>
+                        <a href="{% url 'shop:wishlist_detail' %}" class="list-group-item list-group-item-action py-3 border-0 rounded-3 mb-2">
+                            <i class="bi bi-heart me-2"></i> My Wishlist
+                        </a>
+                        <hr class="my-2">
+                        <a href="{% url 'accounts:logout' %}" class="list-group-item list-group-item-action py-3 border-0 text-danger rounded-3">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                    <h2 class="fw-bold mb-4">Personal Settings</h2>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Basic Info -->
+                            <div class="col-12 border-bottom pb-4">
+                                <h6 class="text-primary fw-bold mb-4 small text-uppercase fw-bold tracking-wider">Basic Information</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">First Name</label>
+                                        {{ u_form.first_name }}
+                                        {% if u_form.first_name.errors %}
+                                            {% for error in u_form.first_name.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Last Name</label>
+                                        {{ u_form.last_name }}
+                                        {% if u_form.last_name.errors %}
+                                            {% for error in u_form.last_name.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Email Address</label>
+                                        {{ u_form.email }}
+                                        {% if u_form.email.errors %}
+                                            {% for error in u_form.email.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Profile Info -->
+                            <div class="col-12">
+                                <h6 class="text-primary fw-bold mb-4 small text-uppercase tracking-wider">Shipping & Contact Details</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Phone Number</label>
+                                        {{ p_form.phone_number }}
+                                        {% if p_form.phone_number.errors %}
+                                            {% for error in p_form.phone_number.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">City</label>
+                                        {{ p_form.city }}
+                                        {% if p_form.city.errors %}
+                                            {% for error in p_form.city.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Street Address</label>
+                                        {{ p_form.address }}
+                                        {% if p_form.address.errors %}
+                                            {% for error in p_form.address.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Pincode</label>
+                                        {{ p_form.pincode }}
+                                        {% if p_form.pincode.errors %}
+                                            {% for error in p_form.pincode.errors %}
+                                                <div class="text-danger small mt-1">{{ error }}</div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg py-3 rounded-pill shadow-sm">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
